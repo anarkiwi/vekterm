@@ -85,3 +85,13 @@ jobs:
           path: |
             out/kernel.img
             out/vekterm.img
+
+  ci:
+    if: always()
+    needs: [format, test, sanitize, host, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
